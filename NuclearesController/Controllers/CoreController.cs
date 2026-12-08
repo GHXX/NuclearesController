@@ -1,7 +1,7 @@
 ﻿namespace NuclearesController.Controllers;
 internal class CoreController : BaseController {
     private const float desiredCoreTempNormalMode = 340f;
-    private const float desiredCoreTempMaximumMode = 415f;
+    private const float desiredCoreTempMaximumMode = 380f;
     private const float minRodDeltaForUpdate = 0.05f; // the minimum change in desired position required to trigger a set-rod-action
     private const int factorModelNeededObs = 10;
     private const double maxTargetReactivity = 1;
