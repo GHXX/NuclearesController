@@ -7,6 +7,7 @@ internal class SecondaryController : BaseController {
     private List<PID> primPumpPid = [];
 
     public override async Task ReInitAsync() {
+        primPumpPid.Clear();
         for (int i = 0; i <= 2; i++) {
             this.primPumpPid.Add(new PID(0.25, 0.02, 0, await GetVariableAsync<float>($"COOLANT_CORE_CIRCULATION_PUMP_{i}_ORDERED_SPEED"), false, (5, 100)));
         }
