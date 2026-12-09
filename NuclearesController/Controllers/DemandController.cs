@@ -12,17 +12,18 @@ internal class DemandController : BaseController {
     protected override async Task OnNewTimestampAsync() {
         var pumpSpeeds = new List<string>();
 
+        var producedPowerLoopsABkw = (await GetVariableAsync<float>("GENERATOR_0_KW")) + (await GetVariableAsync<float>("GENERATOR_1_KW"));
         bool doControl = (await GetVariableAsync<bool>("GENERATOR_2_BREAKER")) != true;
         if (doControl) {
-            var rawDemandKw = (await GetVariableAsync<float>("POWER_DEMAND_MW")) * 1000;
+            var rawDemandKwThisLoop = (await GetVariableAsync<float>("POWER_DEMAND_MW")) * 1000 - producedPowerLoopsABkw;
             var resBankCapacityKw = (await GetVariableAsync<float>("RES_ABSORPTION_CAPACITY_MW")) * 1000;
             var resBankSafeCapacityKw = resBankCapacityKw * 0.25;
-            var targetPowerTotalKw = rawDemandKw + resBankSafeCapacityKw;
+            var targetPowerTotalKw = rawDemandKwThisLoop + resBankSafeCapacityKw;
             var pid = mscvPids.Single();
             var producedPower = (await GetVariableAsync<float>("GENERATOR_2_KW"));
             var newMscv = pid.Step(CurrentTimestamp, targetPowerTotalKw, producedPower);
             SetVariable($"MSCV_2_OPENING_ORDERED", newMscv);
-            Print($"[Loop C only!!] New MSCV2: {newMscv:N2}%; Producing {100 * producedPower / rawDemandKw:N2}%");
+            Print($"[Loop C only!!] New MSCV2: {newMscv:N2}%; LoopC producing MW: {producedPower/1000:N2}/{rawDemandKwThisLoop/1000:N2} ({100 * producedPower / rawDemandKwThisLoop:N2}%)");
         } else {
             Print($"[Loop C only!!] New MSCV2: uncontrolled, Gen2 breaker open");
         }
