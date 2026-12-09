@@ -16,7 +16,7 @@ internal class DemandController : BaseController {
         if (doControl) {
             var rawDemandKw = (await GetVariableAsync<float>("POWER_DEMAND_MW")) * 1000;
             var resBankCapacityKw = (await GetVariableAsync<float>("RES_ABSORPTION_CAPACITY_MW")) * 1000;
-            var resBankSafeCapacityKw = 0.25;
+            var resBankSafeCapacityKw = resBankCapacityKw * 0.25;
             var targetPowerTotalKw = rawDemandKw + resBankSafeCapacityKw;
             var pid = mscvPids.Single();
             var producedPower = (await GetVariableAsync<float>("GENERATOR_2_KW"));
